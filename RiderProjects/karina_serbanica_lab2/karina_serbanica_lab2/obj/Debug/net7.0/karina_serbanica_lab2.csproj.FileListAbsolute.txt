@@ -279,3 +279,4 @@
 /Users/karinaelena2190/RiderProjects/karina_serbanica_lab2/karina_serbanica_lab2/obj/Debug/net7.0/karina_serbanica_lab2.pdb
 /Users/karinaelena2190/RiderProjects/karina_serbanica_lab2/karina_serbanica_lab2/obj/Debug/net7.0/karina_serbanica_lab2.genruntimeconfig.cache
 /Users/karinaelena2190/RiderProjects/karina_serbanica_lab2/karina_serbanica_lab2/obj/Debug/net7.0/ref/karina_serbanica_lab2.dll
+/Users/karinaelena2190/RiderProjects/karina_serbanica_lab2/karina_serbanica_lab2/obj/Debug/net7.0/karina_serbanica_lab2.sourcelink.json

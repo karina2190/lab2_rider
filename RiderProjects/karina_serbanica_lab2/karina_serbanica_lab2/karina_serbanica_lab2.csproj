@@ -23,7 +23,16 @@
     <ItemGroup>
       <Folder Include="Pages\Authors\" />
       <Folder Include="Pages\Books\" />
+      <Folder Include="Pages\Categories\" />
       <Folder Include="Pages\Publishers\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Content Remove="Pages\Index.cshtml" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Compile Remove="Pages\Index.cshtml.cs" />
     </ItemGroup>
 
 </Project>
