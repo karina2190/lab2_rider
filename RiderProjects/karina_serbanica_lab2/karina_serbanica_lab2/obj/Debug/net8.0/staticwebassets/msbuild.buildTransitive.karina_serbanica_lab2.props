@@ -1,0 +1,3 @@
+﻿<Project>
+  <Import Project="../buildMultiTargeting/karina_serbanica_lab2.props" />
+</Project>
