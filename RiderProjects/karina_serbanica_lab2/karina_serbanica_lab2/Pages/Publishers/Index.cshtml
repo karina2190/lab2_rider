@@ -1,4 +1,4 @@
-@page
+@page "{id:int?}"
 @model karina_serbanica_lab2.Pages.Publishers.IndexModel
 
 @{
@@ -12,25 +12,67 @@
 </p>
 <table class="table">
     <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Publisher[0].PublisherName)
-            </th>
-            <th></th>
-        </tr>
+    <tr>
+        <th>
+            @Html.DisplayNameFor(model => model.Publisher[0].PublisherName)
+        </th>
+        <th></th>
+    </tr>
     </thead>
     <tbody>
-@foreach (var item in Model.Publisher) {
-        <tr>
+    @foreach (var item in Model.PublisherData.Publishers)
+    {
+        string selectedRow = "";
+        if (item.Id == Model.PublisherID)
+        {
+            selectedRow = "table-success";
+        }
+        <tr class="@selectedRow">
             <td>
                 @Html.DisplayFor(modelItem => item.PublisherName)
             </td>
+
             <td>
+                <a asp-page="./Index" asp-route-id="@item.Id">Select</a> |
                 <a asp-page="./Edit" asp-route-id="@item.Id">Edit</a> |
                 <a asp-page="./Details" asp-route-id="@item.Id">Details</a> |
                 <a asp-page="./Delete" asp-route-id="@item.Id">Delete</a>
             </td>
         </tr>
-}
+    }
     </tbody>
 </table>
+@if (Model.PublisherData.Books != null && Model.PublisherData.Books.Any())
+{
+    <h3>Books Edited by Selected Publisher</h3>
+    <table class="table">
+        <thead>
+        <tr>
+            <th>Title</th>
+            <th>Author</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var b in Model.PublisherData.Books) // ATENȚIE: iterăm prin CĂRȚI, nu Publishers
+        {
+            <tr class="@(b.PublisherId == Model.PublisherID ? "table-success" : "")">
+                <td>
+                    @b.Title
+                </td>
+                <td>
+                    @{
+                        if (b.Author != null)
+                        {
+                            @b.Author.FullName 
+                        }
+                        else
+                        {
+                            @: (Autor necunoscut)
+                        }
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

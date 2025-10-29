@@ -23,25 +23,85 @@ namespace karina_serbanica_lab2.Pages.Books
         public BookData BookD { get; set; }
         public int BookID { get; set; }
         public int CategoryID { get; set; }
-        public async Task OnGetAsync(int? id, int? categoryID)
+        public string TitleSort { get; set; }
+        public string AuthorSort { get; set; }
+        public string CurrentFilter { get; set; }
+
+        // ------------- ÎNCEPE METODA MODIFICATĂ -------------
+        
+        public async Task OnGetAsync(int? id, int? categoryID, string sortOrder, string
+            searchString)
         {
             BookD = new BookData();
+            TitleSort = String.IsNullOrEmpty(sortOrder) ? "title_desc" : "";
+            AuthorSort = sortOrder == "author" ? "author_desc" : "";
 
-            BookD.Books = await _context.Book
+            CurrentFilter = searchString;
+
+            // 1. Începem interogarea (IQueryable). NU chemăm ToListAsync() încă.
+            //    Interogarea se construiește în pași.
+            IQueryable<Book> booksQuery = _context.Book
+                .Include(b => b.Author) // Include Autorul (necesar pt. sortare/căutare)
                 .Include(b => b.Publisher)
-                .Include(b =>b.BookCategories)
-                .ThenInclude(b =>b.Category)
-                .AsNoTracking()
-                .OrderBy(b => b.Title)
-                .ToListAsync();
+                .Include(b => b.BookCategories)
+                .ThenInclude(b => b.Category)
+                .AsNoTracking();
+
+            // 2. Aplicăm filtrul de CĂUTARE (dacă există)
+            if (!String.IsNullOrEmpty(searchString))
+            {
+                booksQuery = booksQuery.Where(s => s.Author.FirstName.Contains(searchString)
+                                                     || s.Author.LastName.Contains(searchString)
+                                                     || s.Title.Contains(searchString));
+            }
+
+            // 3. Aplicăm filtrul de CATEGORIE (dacă există)
+            //    *** ACESTA ESTE CODUL NOU PENTRU SARCINA TA ***
+            if (categoryID != null)
+            {
+                // Adăugăm un filtru 'Where' care selectează doar cărțile (x)
+                // care au 'Oricare' (Any) înregistrare în BookCategories (bc)
+                // al cărei CategoryID este egal cu cel primit.
+                booksQuery = booksQuery.Where(x => x.BookCategories.Any(bc => bc.CategoryID == categoryID));
+            }
+
+            // 4. Aplicăm SORTAREA
+            switch (sortOrder)
+            {
+                case "title_desc":
+                    booksQuery = booksQuery.OrderByDescending(s => s.Title);
+                    break;
+                case "author_desc":
+                    booksQuery = booksQuery.OrderByDescending(s => s.Author.FullName);
+                    break;
+                case "author":
+                    booksQuery = booksQuery.OrderBy(s => s.Author.FullName);
+                    break;
+                default:
+                    booksQuery = booksQuery.OrderBy(s => s.Title);
+                    break;
+            }
+
+            // 5. Executăm interogarea finală (acum chemăm ToListAsync)
+            //    Baza de date va returna doar rezultatele filtrate și sortate.
+            BookD.Books = await booksQuery.ToListAsync();
+
+            // 6. Păstrăm logica ta existentă pentru selectarea unei singure cărți
+            //    (care folosește parametrul 'id' pentru a afișa categoriile acelei cărți)
             if (id != null)
             {
                 BookID = id.Value;
+                // Găsim cartea în lista deja filtrată și sortată
                 Book book = BookD.Books
-                    .Where(i => i.ID == id.Value).Single();
-                BookD.Categories = book.BookCategories.Select(s => s.Category);
+                    .Where(i => i.ID == id.Value).SingleOrDefault(); // Folosim SingleOrDefault pentru siguranță
+
+                if (book != null)
+                {
+                    BookD.Categories = book.BookCategories.Select(s => s.Category);
+                }
             }
         }
+        
+        // ------------- SE TERMINĂ METODA MODIFICATĂ -------------
     }
-    
 }
