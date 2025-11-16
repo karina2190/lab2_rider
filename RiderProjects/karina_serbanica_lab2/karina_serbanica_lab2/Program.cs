@@ -2,19 +2,41 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using karina_serbanica_lab2.Data;
 using Microsoft.AspNetCore.Identity;
+
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddRazorPages();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdminPolicy", policy =>
+        policy.RequireRole("Admin"));
+});
 
-var connectionString = builder.Configuration.GetConnectionString("karina_serbanica_lab2Context") ?? throw new InvalidOperationException("Connection string 'karina_serbanica_lab2Context' not found.");
+builder.Services.AddRazorPages(options =>
+{
+    options.Conventions.AuthorizeFolder("/Books"); 
+    options.Conventions.AllowAnonymousToPage("/Books/Index"); 
+    options.Conventions.AllowAnonymousToPage("/Books/Details"); 
+    options.Conventions.AuthorizeFolder("/Members", "AdminPolicy"); 
+    options.Conventions.AuthorizeFolder("/Publishers", "AdminPolicy");
+    options.Conventions.AuthorizeFolder("/Categories", "AdminPolicy");
+});
+
+var appDbConnectionString = builder.Configuration.GetConnectionString("karina_serbanica_lab2Context") 
+    ?? throw new InvalidOperationException("Connection string 'karina_serbanica_lab2Context' not found.");
+
+
+var identityDbConnectionString = builder.Configuration.GetConnectionString("LibraryIdentityContextConnection") 
+    ?? throw new InvalidOperationException("Connection string 'LibraryIdentityContextConnection' not found.");
 
 builder.Services.AddDbContext<karina_serbanica_lab2Context>(options =>
-    options.UseSqlite(connectionString));
+    options.UseSqlite(appDbConnectionString));
 
 builder.Services.AddDbContext<LibraryIdentityContext>(options =>
-    options.UseSqlite(connectionString));
+    options.UseSqlite(identityDbConnectionString));
+
 
 builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
+    .AddRoles<IdentityRole>() // Adaugă suport pentru roluri (Punctul 5) 
     .AddEntityFrameworkStores<LibraryIdentityContext>();
 
 var app = builder.Build();

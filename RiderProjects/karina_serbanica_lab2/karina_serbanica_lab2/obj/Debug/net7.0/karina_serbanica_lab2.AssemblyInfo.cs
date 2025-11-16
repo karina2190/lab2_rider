@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("karina_serbanica_lab2")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0c94049f1b243ebdcb82f61a72d28a779a5c48b6")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+44924a8a0d149676d3d81af0e3bb1fa7214c39e1")]
 [assembly: System.Reflection.AssemblyProductAttribute("karina_serbanica_lab2")]
 [assembly: System.Reflection.AssemblyTitleAttribute("karina_serbanica_lab2")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

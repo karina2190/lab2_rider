@@ -8,9 +8,11 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using karina_serbanica_lab2.Data;
 using karina_serbanica_lab2.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace karina_serbanica_lab2.Pages.Books
 {
+    [Authorize(Roles = "Admin")]
     public class EditModel : BookCategoriesPageModel
     {
         private readonly karina_serbanica_lab2.Data.karina_serbanica_lab2Context _context;
